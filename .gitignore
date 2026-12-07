@@ -1,0 +1,17 @@
+# Unity's locally generated state
+/HelixJump/[Ll]ibrary/
+/HelixJump/[Tt]emp/
+/HelixJump/[Oo]bj/
+/HelixJump/[Ll]ogs/
+/HelixJump/[Uu]ser[Ss]ettings/
+/HelixJump/[Bb]uild/
+/HelixJump/[Bb]uilds/
+/HelixJump/[Mm]emoryCaptures/
+/HelixJump/[Rr]ecordings/
+/HelixJump/.vs/
+/HelixJump/.idea/
+/HelixJump/*.csproj
+/HelixJump/*.sln
+/HelixJump/*.user
+/HelixJump/*.pidb
+/HelixJump/*.booproj

@@ -1,6 +1,6 @@
-﻿using UnityEngine;
-
-public class FinishPlatform : Platform
+namespace HelixJump.Gameplay
 {
-   
+    public sealed class FinishPlatform : Platform
+    {
+    }
 }

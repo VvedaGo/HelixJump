@@ -1,45 +1,81 @@
-﻿using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Serialization;
 
-public class TowerBuilder : MonoBehaviour
+namespace HelixJump.Gameplay
 {
-    [SerializeField] private int _levelCount;
-    [SerializeField] private GameObject _beam;
-    [SerializeField] private SpawnPlatform _spawnPlanform;
-    [SerializeField] private Platform [] _planform;
-    [SerializeField] private FinishPlatform _finishPlanform;
-   
-
-    private float _startAndFinishAdditionalScale = 0.5f;
-    public float BeamScaleY => _levelCount + _startAndFinishAdditionalScale;
-
-    private void Awake()
+    [DisallowMultipleComponent]
+    public sealed class TowerBuilder : MonoBehaviour
     {
-        Build();
-    }
+        private const float FullTurn = 360f;
+        private const float BeamEndPadding = 0.5f;
 
-    private void Build()
-    {
-        GameObject beam= Instantiate(_beam, transform);
-        beam.transform.localScale = new Vector3(1, BeamScaleY, 1);
+        [SerializeField, Min(0)] private int _levelCount = 8;
+        [SerializeField, Min(0.5f)] private float _platformSpacing = 2f;
+        [SerializeField] private GameObject _beam;
+        [FormerlySerializedAs("_spawnPlanform")]
+        [SerializeField] private SpawnPlatform _spawnPlatform;
+        [FormerlySerializedAs("_planform")]
+        [SerializeField] private Platform[] _platforms;
+        [FormerlySerializedAs("_finishPlanform")]
+        [SerializeField] private FinishPlatform _finishPlatform;
 
-        Vector3 spawnPosition = beam.transform.position;
-        spawnPosition.y += beam.transform.localScale.y;
+        private readonly List<Platform> _floors = new List<Platform>();
 
-        SpawnPlatform(_spawnPlanform, ref spawnPosition,transform);
-        for (int i = 0; i< _levelCount; i++)
+        public IReadOnlyList<Platform> Floors => _floors;
+        public Beam CenterBeam { get; private set; }
+        public Ball PlayerBall { get; private set; }
+        public FinishPlatform Finish { get; private set; }
+
+        private void Awake()
         {
-            SpawnPlatform(_planform[Random.Range(0, _planform.Length)],ref spawnPosition, transform);
+            List<Platform> variants = GetFloorVariants();
+            if (_beam == null || !_beam.TryGetComponent(out Beam beam) ||
+                _spawnPlatform == null || !_spawnPlatform.IsConfigured || _finishPlatform == null ||
+                (_levelCount > 0 && variants.Count == 0))
+            {
+                Debug.LogError("TowerBuilder needs a beam, configured spawn, finish and at least one playable floor.", this);
+                enabled = false;
+                return;
+            }
+
+            CenterBeam = Instantiate(beam, transform);
+            float halfHeight = (_levelCount + 1) * _platformSpacing * 0.5f + BeamEndPadding;
+            CenterBeam.SetHalfHeight(halfHeight);
+
+            Vector3 position = CenterBeam.transform.position + Vector3.up * halfHeight;
+            SpawnPlatform start = Instantiate(_spawnPlatform, position, RandomYaw(), transform);
+
+            for (int i = 0; i < _levelCount; i++)
+            {
+                position -= Vector3.up * _platformSpacing;
+                Platform variant = variants[Random.Range(0, variants.Count)];
+                _floors.Add(Instantiate(variant, position, RandomYaw(), transform));
+            }
+
+            position -= Vector3.up * _platformSpacing;
+            Finish = Instantiate(_finishPlatform, position, RandomYaw(), transform);
+            PlayerBall = start.SpawnBall();
         }
 
-        SpawnPlatform(_finishPlanform, ref spawnPosition, transform);
+        private List<Platform> GetFloorVariants()
+        {
+            var variants = new List<Platform>();
+            if (_platforms == null)
+                return variants;
+
+            foreach (Platform platform in _platforms)
+            {
+                if (platform != null && !(platform is SpawnPlatform) && !(platform is FinishPlatform))
+                    variants.Add(platform);
+            }
+
+            return variants;
+        }
+
+        private Quaternion RandomYaw()
+        {
+            return Quaternion.Euler(0f, Random.Range(0f, FullTurn), 0f);
+        }
     }
-
-    private void SpawnPlatform(Platform platform, ref Vector3 spawnPlatform, Transform parent)
-    {
-        Instantiate(platform,spawnPlatform, Quaternion.Euler(0,Random.Range(0,360),0), parent);
-        spawnPlatform.y -= 2;
-
-
-    }
-
 }

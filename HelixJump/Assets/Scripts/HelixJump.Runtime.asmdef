@@ -1,0 +1,5 @@
+{
+    "name": "HelixJump.Runtime",
+    "references": ["UnityEngine.UI"],
+    "autoReferenced": true
+}

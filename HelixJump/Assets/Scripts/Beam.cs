@@ -1,18 +1,15 @@
-﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class Beam : MonoBehaviour
+namespace HelixJump.Gameplay
 {
-    // Start is called before the first frame update
-    void Start()
+    [DisallowMultipleComponent]
+    public sealed class Beam : MonoBehaviour
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        public void SetHalfHeight(float halfHeight)
+        {
+            Vector3 scale = transform.localScale;
+            scale.y = halfHeight;
+            transform.localScale = scale;
+        }
     }
 }

@@ -306,8 +306,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3aaa80e5ca991d4badd71621c7faf10, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _directionOffSet: {x: 0, y: -0.4, z: 0}
-  _lenght: 7
+  _tower: {fileID: 1234966264}
+  _directionOffset: {x: 0, y: -0.4, z: 0}
+  _distance: 7
 --- !u!20 &963194227
 Camera:
   m_ObjectHideFlags: 0
@@ -377,6 +378,8 @@ GameObject:
   - component: {fileID: 1234966264}
   - component: {fileID: 1234966266}
   - component: {fileID: 1234966267}
+  - component: {fileID: 1234966268}
+  - component: {fileID: 1234966269}
   m_Layer: 0
   m_Name: Tower
   m_TagString: Untagged
@@ -398,10 +401,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _levelCount: 8
   _beam: {fileID: 6371627186609518668, guid: 7622187304da51542a29c2f07ea38a95, type: 3}
-  _spawnPlanform: {fileID: 5997374948339794240, guid: c60f5ea0ad8fca4408dd883153f2f743, type: 3}
-  _planform:
+  _spawnPlatform: {fileID: 5997374948339794240, guid: c60f5ea0ad8fca4408dd883153f2f743, type: 3}
+  _platforms:
   - {fileID: 2357663983357880942, guid: a1d2920330607374eaa36bbc05307123, type: 3}
-  _finishPlanform: {fileID: -854836665285403444, guid: 41b98382c2b901441acaeab68e664d73, type: 3}
+  _finishPlatform: {fileID: -854836665285403444, guid: 41b98382c2b901441acaeab68e664d73, type: 3}
 --- !u!4 &1234966265
 Transform:
   m_ObjectHideFlags: 0
@@ -445,3 +448,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _rotateSpeed: 4
+--- !u!114 &1234966268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1234966263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a96c2bab6784491a98bf256951c70e2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &1234966269
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1234966263}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c16ec043aa624121a80dadafaca4d603, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
