@@ -1,43 +1,64 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.Serialization;
 
-public class BallTracking : MonoBehaviour
+namespace HelixJump.Gameplay
 {
-    [SerializeField] private Vector3 _directionOffSet;
-    [SerializeField] private float _lenght;
-    private Ball _ball;
-    private Beam _beam;
-    private Vector3 _cameraPosition;
-    private Vector3 _minimumCameraPosition;
-
-
-    private void Start()
+    [DisallowMultipleComponent]
+    public sealed class BallTracking : MonoBehaviour
     {
-        _ball = FindObjectOfType<Ball>();
-        _beam = FindObjectOfType<Beam>();
+        [SerializeField] private TowerBuilder _tower;
+        [FormerlySerializedAs("_directionOffSet")]
+        [SerializeField] private Vector3 _directionOffset = new Vector3(0f, -0.4f, 0f);
+        [FormerlySerializedAs("_lenght")]
+        [SerializeField, Min(0.1f)] private float _distance = 7f;
+        [SerializeField, Min(0.01f)] private float _followSmoothTime = 0.08f;
 
-        _cameraPosition = _ball.transform.position;
-        _minimumCameraPosition = _ball.transform.position;
+        private Transform _ball;
+        private Transform _beam;
+        private float _lowestY;
+        private Vector3 _velocity;
 
-        TrackingBall();
-    }
-
-    private void Update()
-    {
-        if (_ball.transform.position.y < _minimumCameraPosition.y)
+        private void Start()
         {
-            TrackingBall();
-            _minimumCameraPosition = _ball.transform.position;
-        }
-    }
-    private void TrackingBall()
-    {
-        Vector3 beamPosition = _beam.transform.position;
-        beamPosition.y = _ball.transform.position.y;
-        _cameraPosition = _ball.transform.position;
+            if (_tower == null || _tower.PlayerBall == null || _tower.CenterBeam == null)
+            {
+                Debug.LogError("BallTracking needs a configured tower with a spawned ball.", this);
+                enabled = false;
+                return;
+            }
 
-        Vector3 direction = (beamPosition- _ball.transform.position) .normalized + _directionOffSet;
-        _cameraPosition -= direction * _lenght;
-        transform.position = _cameraPosition;
-        transform.LookAt(_ball.transform);
+            _ball = _tower.PlayerBall.transform;
+            _beam = _tower.CenterBeam.transform;
+            _lowestY = _ball.position.y;
+            transform.position = GetCameraPosition();
+            transform.LookAt(GetLookTarget());
+        }
+
+        private void LateUpdate()
+        {
+            if (_ball == null || _beam == null)
+                return;
+
+            _lowestY = Mathf.Min(_lowestY, _ball.position.y);
+            Vector3 ideal = GetCameraPosition();
+            transform.position = Vector3.SmoothDamp(transform.position, ideal, ref _velocity, _followSmoothTime);
+            transform.LookAt(GetLookTarget());
+        }
+
+        private Vector3 GetCameraPosition()
+        {
+            Vector3 target = GetLookTarget();
+            Vector3 toBeam = Vector3.ProjectOnPlane(_beam.position - target, Vector3.up).normalized;
+            if (toBeam.sqrMagnitude < 0.001f)
+                toBeam = Vector3.forward;
+            return target - (toBeam + _directionOffset) * _distance;
+        }
+
+        private Vector3 GetLookTarget()
+        {
+            Vector3 target = _ball.position;
+            target.y = _lowestY;
+            return target;
+        }
     }
 }

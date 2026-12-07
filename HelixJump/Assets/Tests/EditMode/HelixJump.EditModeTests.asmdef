@@ -1,0 +1,7 @@
+{
+    "name": "HelixJump.EditModeTests",
+    "references": ["HelixJump.Runtime"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

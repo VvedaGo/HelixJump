@@ -1,18 +1,33 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.Serialization;
 
-public class Platform : MonoBehaviour
+namespace HelixJump.Gameplay
 {
-    [SerializeField] private float _bounceForce;
-    [SerializeField] private float _bounceRadius;
-
-    public void Break()
+    [DisallowMultipleComponent]
+    public class Platform : MonoBehaviour
     {
-        PlatformSegment[] platformSegments = GetComponentsInChildren<PlatformSegment>();
+        [FormerlySerializedAs("_bounceForce")]
+        [SerializeField, Min(0f)] private float _scatterSpeed = 2.5f;
+        [SerializeField, Min(0.1f)] private float _debrisLifetime = 1.6f;
 
-        foreach (var segment in platformSegments)
+        private PlatformSegment[] _segments;
+        private bool _broken;
+
+        private void Awake()
         {
-            segment.Bounce(_bounceForce, transform.position, _bounceRadius);
+            _segments = GetComponentsInChildren<PlatformSegment>();
         }
 
+        public void Break()
+        {
+            if (_broken)
+                return;
+
+            _broken = true;
+            foreach (PlatformSegment segment in _segments)
+                segment.Scatter(_scatterSpeed, transform.position, _debrisLifetime);
+
+            Destroy(gameObject);
+        }
     }
 }

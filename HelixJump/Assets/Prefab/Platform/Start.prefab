@@ -48,8 +48,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62e77b9005ad92c408ef323b302cf309, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _bounceForce: 250
-  _bounceRadius: 250
+  _scatterSpeed: 2.5
+  _debrisLifetime: 1.6
   _ball: {fileID: 6250427835035163615, guid: 06ed07b4a6a916a49a8261a09a20dda5, type: 3}
   _spawnPoint: {fileID: 1669417105059567119}
 --- !u!1 &3176205506963315383

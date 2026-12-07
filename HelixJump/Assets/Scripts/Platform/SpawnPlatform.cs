@@ -1,11 +1,17 @@
-﻿using UnityEngine;
+using UnityEngine;
 
-public class SpawnPlatform : Platform
+namespace HelixJump.Gameplay
 {
-    [SerializeField] private Ball _ball;
-    [SerializeField] private Transform _spawnPoint;
-    private void Awake()
+    public sealed class SpawnPlatform : Platform
     {
-        Instantiate(_ball, _spawnPoint.position, Quaternion.identity);
+        [SerializeField] private Ball _ball;
+        [SerializeField] private Transform _spawnPoint;
+
+        public bool IsConfigured => _ball != null && _spawnPoint != null;
+
+        public Ball SpawnBall()
+        {
+            return Instantiate(_ball, _spawnPoint.position, Quaternion.identity);
+        }
     }
 }
